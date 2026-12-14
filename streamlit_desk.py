@@ -14,6 +14,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.responses import Response
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
+os.environ.setdefault("TAXLENS_OCR_CACHE", str(Path.home() / ".cache" / "taxlens" / "ocr"))
 os.environ.update(TAXLENS_PAPER_MODEL="yolo26n", TAXLENS_VIDEO_FIELDS="yolo26n",
                   TAXLENS_OCR_THREADS="2", YOLO_OFFLINE="true", YOLO_AUTOINSTALL="false",
                   OMP_NUM_THREADS="2", MKL_NUM_THREADS="2", OPENBLAS_NUM_THREADS="1")
