@@ -1,0 +1,19 @@
+# Streamlit Community Cloud, Linux x86_64, CPython 3.12.
+streamlit==1.68.0
+starlette==1.10.0
+uvicorn==0.56.0
+torch @ https://download-r2.pytorch.org/whl/cpu/torch-2.11.0%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl#sha256=f82e2ae20c1545bb03997d1cc3143d94e14b800038669ee1aca45808a9acc338
+torchvision @ https://download-r2.pytorch.org/whl/cpu/torchvision-0.26.0%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl#sha256=cf547dc0975eb40bc3249be4ccbeb736597d2c3ece305b1c4e5b7a5dd7363567
+cffi==2.1.1
+pycparser==3.12
+pynacl==1.6.2
+quickjs-ng==0.18.0.2
+segno==1.6.6
+ultralytics==8.4.234
+numpy==2.5.5
+pillow==13.0.0
+rapidocr==3.10.1
+onnxruntime==1.32.0
+opencv-python==4.14.0.94
+psutil==7.2.2
+opencv-python-headless==4.14.0.94

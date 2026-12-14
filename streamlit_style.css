@@ -1,0 +1,19 @@
+/* Only size the Streamlit shell. The original page supplies its own styles. */
+[data-testid="stHeader"], [data-testid="stToolbar"],
+[data-testid="stSidebar"], [data-testid="stStatusWidget"], #MainMenu, footer {
+    display: none !important;
+}
+[data-testid="stMainBlockContainer"] {
+    padding: 0 !important;
+    max-width: none !important;
+    width: 100% !important;
+}
+[data-testid="stMainBlockContainer"] [data-testid="stVerticalBlock"] {gap: 0 !important}
+[data-testid="stMainBlockContainer"] iframe {
+    display: block;
+    width: 100% !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+}

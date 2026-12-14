@@ -1,0 +1,19 @@
+[server]
+fileWatcherType = "none"
+disconnectedSessionTTL = 60
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+showErrorDetails = "none"
+
+[theme]
+base = "light"
+primaryColor = "#08796D"
+backgroundColor = "#F4F7F8"
+secondaryBackgroundColor = "#EDF3F4"
+textColor = "#102F3B"
+borderColor = "#D9E4E6"
+baseRadius = "0.65rem"

@@ -1,0 +1,27 @@
+#continuous{--ink:#15394b;--ok:#006e60;line-height:1.5;font-size:14px;color:var(--ink);padding:16px;border:1px solid #b8ded5;background:#f3fbf9;border-radius:16px;margin:12px 0 18px;word-break:keep-all}
+#continuous .lvTop,#continuous #lvCount{display:flex;gap:6px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+#continuous .lvTop b{font-size:16px;letter-spacing:-.04em}
+#continuous .lvTop span{font-size:12px;color:var(--ok);font-weight:650}
+#continuous p.lvInfo{font-size:13px;color:#365560;line-height:1.56;margin:8px 0 13px}
+#continuous #lvPrivacy{font-size:12px;color:#496573;margin:10px 0 0}
+#continuous .lvActions{display:flex;gap:8px;flex-wrap:wrap}
+#continuous button,#continuous .lvPick{box-sizing:border-box;line-height:1.35;font-size:14px;font-weight:650;padding:12px 10px;cursor:pointer;text-align:center;border-radius:10px;margin:0;white-space:normal}
+#continuous #lvStart{flex:1.3 0 130px;background:#006e60;color:white}
+#continuous .lvPick{position:relative;flex:1 0 98px;background:white;border:1px solid #b4cecf;overflow:hidden}
+#continuous .lvPick:focus-within{outline:2px solid #168477}
+#continuous .lvPick:has(:disabled){opacity:.55}
+#continuous #lvFile{position:absolute;opacity:0;inset:0;cursor:pointer;width:100%;height:100%;margin:0;padding:0}
+#continuous .lvScreen{position:relative;margin:10px auto 0;overflow:hidden;max-width:100%;border-radius:12px;background:#102936}
+#continuous video{display:block;width:100%;height:auto;border:0}
+#continuous #lvBox{position:absolute;pointer-events:none;border:3px solid #ffc26b;box-shadow:0 0 0 100vmax #081c2944;border-radius:5px;box-sizing:border-box}
+#continuous #lvBox[data-fine=yes]{border-color:#55fed6}
+#continuous #lvProgress{width:100%;height:6px;accent-color:var(--ok);margin:5px 0 0}
+#continuous #lvGuide:not(:empty){font-size:15px;line-height:1.5;font-weight:700;color:var(--ok);margin:10px 0}
+#continuous #lvGuide[data-warn=yes]{color:#924206}
+#continuous #lvStop{width:100%;border-color:#bdcbd1;background:white;color:#163c4c}
+#continuous #lvCount{margin:10px 0 2px;font-weight:650}
+#continuous #lvPending{font-size:12px;color:var(--ok)}
+#continuous #lvLog{max-height:116px;overflow:auto;list-style:none;padding:0;margin:6px 0 0;font-size:13px}
+#continuous #lvLog li{border-top:1px solid #d0e6e1;padding:6px 0}
+#continuous [hidden]{display:none!important}
+#liveDialog{width:min(500px,96vw);max-height:94dvh;overflow:auto}

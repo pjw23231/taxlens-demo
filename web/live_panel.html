@@ -1,0 +1,22 @@
+<section id="continuous" aria-label="영수증 연속 스캔">
+ <div class="lvTop">
+  <b>영수증 연속 스캔</b><span id="lvMode">한 장씩 자동 촬영</span>
+ </div>
+ <p class="lvInfo" id="lvIntro">영수증 네 모서리가 보이게 잠깐 멈추세요. <strong>한 장 확보</strong>가 뜨면 종이를 치우고, 빈 바닥이 1초 정도 보인 뒤 다음 장을 놓으세요.</p>
+ <div class="lvActions" id="lvActions">
+  <button id="lvStart" type="button" class="primary">라이브 스캔 시작</button>
+  <label for="lvFile" class="lvPick">동영상 선택<input type="file" id="lvFile" accept="video/*"></label>
+ </div>
+ <div id="lvStage" hidden>
+  <div class="lvScreen">
+   <video muted playsinline disablepictureinpicture id="lvVideo" preload="auto"></video>
+   <div id="lvBox" hidden></div>
+  </div>
+  <progress id="lvProgress" max="1" value="0" hidden></progress>
+ </div>
+ <div id="lvGuide" role="status" aria-live="polite"></div>
+ <button id="lvStop" type="button" hidden>스캔 마치기</button>
+ <div id="lvCount" hidden><span id="lvTaken"></span><span id="lvPending"></span></div>
+ <ol id="lvLog" aria-label="연속 스캔 결과" hidden></ol>
+ <p class="lvInfo" id="lvPrivacy">시작하거나 영상을 고르면 축소 화면과 선명한 영수증 한 컷씩을 내 PC로 보내요. 동영상 파일과 음성은 전송하지 않아요. 판독 결과는 PC에서 검토하세요.</p>
+</section>

@@ -1,0 +1,84 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TaxLens · 홈택스 입력 작업대</title><style>__STYLE__
+__LIVE_CSS__</style></head><body>
+<header><strong>Tax<span>Lens</span></strong><b>홈택스 입력 작업대</b><small id="mode">작업 준비 중</small><button id="quit">종료</button></header>
+<main>
+<div class="between"><div><small>신고 작업</small><div class="row"><select id="work" aria-label="신고 작업 선택"></select><button id="new">새 작업</button></div><p id="profile"></p></div>
+<div class="row tools"><button id="upload">PC 사진 가져오기</button><button id="openLive">연속 스캔 · 동영상</button><button id="connect" class="primary">휴대폰 연결</button></div></div>
+<div id="notice" role="status" aria-live="polite">작업을 불러오고 있습니다.</div>
+<div id="welcome" hidden><article><small>시작하기</small><h1>신고할 사업자와 기간을 정해 주세요</h1><p>업종과 과세유형을 한 번 선택하면 이 작업으로 들어오는 사진을 자동으로 분류합니다. 신고자별로 작업을 나누면 입력 내역이 섞이지 않습니다.</p><button id="first" class="primary">첫 작업 만들기</button></article></div>
+<div id="desk" hidden>
+<div class="between filters"><div class="row" id="kinds" role="group" aria-label="증빙 종류"></div><small id="filterNote"></small></div>
+<div class="between"><div id="tabs" class="tabs"></div><button id="exportChecked" disabled title="현재 작업에서 직접 확인한 우선 입력 및 입력 완료 자료만 저장합니다.">확인한 자료 엑셀 저장</button></div>
+<div class="grid">
+<article class="side"><div class="between"><h2 id="title"></h2><button id="refresh">새로고침</button></div>
+<input type="search" id="search" placeholder="번호 · 작성일 · 품목" aria-label="번호, 작성일 또는 품목 검색">
+<div id="rows"></div></article>
+<article class="detail"><div id="blank"><h2>선택한 목록에 증빙이 없습니다</h2><p id="blankHint"></p></div>
+<div id="card" hidden>
+<div class="between"><h2 id="receipt"></h2><span id="badge" class="pill"></span></div>
+<div id="why"></div><div class="pair">
+<div class="fields"><div id="fields"></div>
+<div id="checkarea" hidden>
+<label class="check"><input type="checkbox" id="verify"><span id="verification"></span></label>
+<label class="check" id="distinctLabel"><input type="checkbox" id="distinct"><span>중복 의심 전표와 대조했고 서로 다른 거래입니다.</span></label>
+</div>
+<div id="actions" class="row"></div>
+<p id="editNote" role="status"></p>
+<p class="hint" id="tip"></p></div>
+<div class="proof"><div class="between"><b id="proofTitle">사진 대조</b><button id="zoom">크게 보기</button></div>
+<div id="scroller"><div id="paper"><img id="picture" alt="증빙 판독 사진"><div id="rect"></div></div></div><p class="hint" id="proofHint"></p></div></div>
+</div></article></div>
+<p class="hint">복사 버튼은 구분 기호 없이 숫자만 복사합니다. 홈택스에 직접 붙여넣고 저장한 뒤 ‘입력 완료’를 누르세요. 자동 제출이나 홈택스 내역 조회는 하지 않습니다.</p>
+</div>
+<footer>공제 여부와 신고 반영은 원본 및 홈택스 내역과 대조해 주세요. <a href="https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7799&mi=23007" target="_blank" rel="noreferrer">국세청 사업용 카드 안내 ↗</a> </footer>
+</main>
+<dialog id="creation"><form id="createForm"><div class="between"><h2>신고 작업 만들기</h2><button type="button" data-close>닫기</button></div>
+<p>표시용 별칭을 쓰세요. 주민번호와 홈택스 비밀번호는 필요하지 않습니다.</p>
+<label>작업명<input id="name" type="text" placeholder="예시 · 우리 가게" required maxlength="36" autocomplete="off"></label>
+<label>신고 대상 기간<input id="period" type="text" placeholder="예시 · 2026년 하반기" required maxlength="28" autocomplete="off"></label>
+<label>신고자 업종<select id="industry" required></select></label><label>과세유형<select id="tax" required></select></label>
+<p class="hint">기간은 자료를 분리하는 이름입니다. 영수증의 거래일이 해당 기간에 속하는지 직접 확인하세요.</p>
+<button class="primary wide">작업 만들기</button><p id="createError" class="error"></p></form></dialog>
+<dialog id="importer"><div class="between"><h2>사진 가져오기</h2><button data-close id="importClose">닫기</button></div>
+<p class="where"></p><p id="cloudPhotos" class="hint" hidden>선택한 사진은 판독을 위해 Streamlit 서버로 전송됩니다. 민감한 정보는 가리고 사용하세요.</p><label class="filebtn">촬영한 사진 선택<input type="file" id="files" accept="image/jpeg,image/png,image/bmp,image/webp" multiple></label>
+<p id="selection">JPG · PNG · WebP · BMP, 장당 최대 16MB</p>
+<label class="check"><input id="attest" type="checkbox"><span>선택한 사진 모두 업무용 증빙과 공급자 요건을 확인했고, 홈택스에 반영되지 않아 직접 입력해야 합니다.</span></label>
+<p class="hint">영수증과 세금계산서를 함께 선택할 수 있어요. 세금계산서는 한 사진에 한 장씩 찍어 주세요. 체크해도 세금계산서는 확인 필요로 들어갑니다.</p>
+<button id="go" class="primary wide">판독 시작</button><p role="status" id="progress"></p></dialog>
+<dialog id="pairing"><div class="between"><h2>휴대폰 연결</h2><button data-close>닫기</button></div><p class="where"></p>
+<div id="netOptions">
+<div class="onlineBox"><p class="hint" id="cloudPhone" hidden>휴대폰에서 받은 사진도 이 작업대를 거쳐 Streamlit 서버에서 판독합니다. 연결할 상대에게도 알려 주세요.</p>
+<b>서로 다른 네트워크</b>
+<p class="hint">Streamlit에서 연결 정보를 교환하고 Google STUN으로 네트워크 주소를 확인해요. 두 기기가 직접 연결돼야만 사진을 보낼 수 있어요.</p>
+<button id="internet" class="primary wide">인터넷으로 연결</button>
+</div>
+<div id="lanOnly"><b>같은 사설망 또는 이 PC</b>
+<p class="hint">선택한 작업으로 15분간 사진을 받아요. 새 연결을 만들면 기존 연결은 종료돼요.</p>
+<label id="interfaces">연결할 네트워크<select id="address"></select></label>
+<p id="help" class="hint"></p><button id="pair" class="primary wide">촬영용 QR 코드 만들기</button></div>
+</div>
+<div id="webCode" hidden>
+<div id="webStatus" role="status">연결 준비 중</div>
+<button type="button" id="webRetry" class="primary wide" hidden>새 QR로 다시 연결</button>
+<div id="webSteps">
+<img id="webQr" alt="인터넷으로 휴대폰과 직접 연결하는 QR">
+<p>휴대폰 카메라로 QR을 읽고 <b>PC와 연결</b>을 누르세요. 연결 중에는 PC의 작업대 탭을 열어 두세요.</p>
+<details id="webFallback"><summary>QR을 읽기 어려울 때</summary>
+<p id="webManual" class="hint"></p><code id="webPin"></code>
+<p class="hint">15분 동안만 유효해요. 다른 사람에게 코드를 보여 주지 마세요.</p></details>
+<button id="webPreview" class="wide">이 PC에서 휴대폰 화면 시험하기</button>
+</div>
+<p id="webHint" class="hint">사진과 영상은 Streamlit에 저장하지 않아요. 개인 신고 자료 대신 공개 예제로 시험하세요.</p>
+</div>
+<div id="code" hidden><img id="qr" alt="휴대폰 촬영 연결 QR 코드"><p>휴대폰 기본 카메라로 QR을 읽고 촬영 화면을 여세요. 코드는 다른 사람에게 보여주지 마세요.</p></div>
+<div class="row"><button id="simulate">이 PC에서 촬영 화면 열기</button><button id="stop">연결 끊기</button></div>
+<p id="pairNote" role="status"></p></dialog>
+<dialog id="large"><button data-close>닫기</button><img id="big" alt="확대 증빙"></dialog>
+
+<dialog id="liveDialog"><div class="between"><b id="liveTitle">이 PC에서 읽기</b><button data-close id="closeLive">닫기</button></div>
+<button class="primary wide" id="trialVideo" hidden>가상 영수증 3장으로 시연하기</button>
+<p class="where"></p>
+__LIVE_PANEL__
+<p class="hint">휴대폰 카메라를 사용하려면 작업대의 휴대폰 연결 → 인터넷으로 연결을 이용하세요.</p></dialog>
+<script>__LIVE_JS__</script><script>__WEB_CORE__</script><script>__WEB_JS__</script><script>__CODE__</script></body></html>
