@@ -1,4 +1,6 @@
 [server]
+# Keep the ASGI handlers and the view on the same in-memory session registry.
+fileWatcherType = "none"
 disconnectedSessionTTL = 60
 
 [browser]
