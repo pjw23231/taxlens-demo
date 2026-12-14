@@ -105,36 +105,34 @@ async def bridge(request):
         if action == "practice.mp4" and PRACTICE.is_file():
             return Response(PRACTICE.read_bytes(), media_type="video/mp4", headers=_COMMON)
 
-    # All operations on a work database require a per-tab capability, including photos.
+    # Community Cloud filters custom headers, and replaces 4xx responses.
+    # Put the per-tab capability in a fixed-size body prefix and keep application
+    # errors in JSON. GET can only serve the empty shell and synthetic sample.
+    if request.method != "POST":
+        return error(404)
     h = request.headers
-    key = h.get("x-taxlens-session", "")
     if h.get("sec-fetch-site", "same-origin") != "same-origin":
         return error(403)
-    if not _KEY.fullmatch(key) or not valid(key):
-        return error(410, "작업이 종료됐어요. 페이지를 새로고침해 주세요.")
-    if request.method == "GET":
-        return await run_in_threadpool(_serve, key, action, None)
-    if request.method != "POST" or h.get("x-taxlens") != "1":
-        return error(403)
-    try:
-        origin = urlsplit(h.get("origin", ""))
-    except ValueError:
-        return error(403)
-    # Streamlit's reverse proxy can rewrite Host. Browsers supply Sec-Fetch-Site
-    # independently of that rewrite. On older clients require an exact host match.
-    if origin.scheme not in ("http", "https") or not origin.netloc or (
-            origin.netloc != h.get("host") and not (
-                h.get("sec-fetch-site") == "same-origin" and origin.scheme == "https"
-                and origin.netloc.endswith(".streamlit.app"))):
-        return error(403)
+    if h.get("origin"):
+        try:
+            origin = urlsplit(h["origin"])
+        except ValueError:
+            return error(403)
+        if origin.scheme not in ("http", "https") or not origin.netloc or (
+                origin.netloc != h.get("host") and not (
+                    origin.scheme == "https" and origin.netloc.endswith(".streamlit.app"))):
+            return error(403)
+    photo = _PHOTO.fullmatch(action)
     if _UPLOAD.fullmatch(action):
         limit = MAX + 50
     elif _DIRECT.fullmatch(action):
         limit = MAX
-    elif action in _COMMANDS:
+    elif photo or action in _COMMANDS:
         limit = 4096
     else:
         return error(404)
+    overhead = 4 + 32 + 1  # TL1/ + key + newline
+    limit += overhead
     size = h.get("content-length", "")
     if size and (not size.isdecimal() or len(size) > 9 or not 1 <= int(size) <= limit):
         return error(413, "파일 크기를 확인하세요. 사진은 한 장에 16MB까지 보낼 수 있어요.")
@@ -143,9 +141,23 @@ async def bridge(request):
         if len(data) + len(chunk) > limit:
             return error(413)
         data.extend(chunk)
-    if not data or (size and len(data) != int(size)):
+    if len(data) < overhead or (size and len(data) != int(size)):
         return error(400)
-    return await run_in_threadpool(_serve, key, action, bytes(data))
+    if not data.startswith(b"TL1/") or data[overhead - 1] != 10:
+        return error(403)
+    key = data[4:overhead-1].decode("ascii", "replace")
+    if not _KEY.fullmatch(key):
+        return error(403)
+    if photo and len(data) != overhead:
+        return error(400)
+    payload = None if photo else bytes(data[overhead:])
+    reply = await run_in_threadpool(_serve, key, action, payload)
+    if reply.status_code >= 400:
+        import json
+        info = json.loads(reply.body)
+        info["_desk_status"] = reply.status_code
+        return Response(packed(info), media_type="application/json", headers=_COMMON)
+    return reply
 
 
 @asynccontextmanager

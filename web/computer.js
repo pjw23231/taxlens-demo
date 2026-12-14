@@ -4,10 +4,18 @@ const launch=new URLSearchParams(location.hash.slice(1));
 const session=launch.get('session');
 const autoScan=location.hash==='#scan'||launch.get('scan')==='1';
 if(session)history.replaceState(null,'',location.pathname);
-function deskFetch(path,options={}){
- if(!session)return fetch(path,options);
- return fetch(path,{...options,redirect:'error',mode:'same-origin',
-  headers:{...options.headers,'X-TaxLens-Session':session}});
+async function deskFetch(path,options={}){
+ if(!session || path==='practice.mp4')return fetch(path,options);
+ // Community Cloud filters custom headers. Put the session in the POST body,
+ // never in a query string or a URL in proxy logs. This also applies to photos.
+ const body=new Blob(['TL1/'+session+'\n',options.body??''],{type:'application/octet-stream'});
+ const r=await fetch(path,{method:'POST',body,redirect:'error',mode:'same-origin',cache:'no-store'});
+ if(!r.ok)throw Error('서버에 연결하지 못했어요. 잠시 후 작업대를 다시 열어 주세요.');
+ if(r.headers.get('Content-Type')?.startsWith('application/json')){
+  const info=await r.clone().json();
+  if(info._desk_status)throw Error(info.error||'작업대 연결을 확인하세요.');
+ }
+ return r;
 }
 // Keep the key out of the photo URL as well as access logs and referrers.
 const proofs=new WeakMap();

@@ -1,5 +1,4 @@
 [server]
-fileWatcherType = "none"
 disconnectedSessionTTL = 60
 
 [browser]

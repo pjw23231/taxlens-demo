@@ -13,17 +13,23 @@ from desk.server import PRACTICE, render
 
 async def call(key, action="", data=None, *, origin="https://taxlens-test.streamlit.app", status=200):
     raw = data if isinstance(data, bytes) else json.dumps(data).encode() if data is not None else b""
-    scope = dict(type="http", method="POST" if data is not None else "GET",
+    post = data is not None or action.startswith("photo/")
+    if post:
+        raw = b"TL1/" + key.encode() + b"\n" + raw
+    scope = dict(type="http", method="POST" if post else "GET",
                  server=("127.0.0.1", 8501), client=("192.0.2.1", 50101),
                  path_params=dict(action=action),
-                 headers=[(b"host", b"taxlens-test.streamlit.app"), (b"x-taxlens-session", key.encode()), (b"origin", origin.encode()),
-                          (b"x-taxlens", b"1"), (b"content-length", str(len(raw)).encode())])
+                 headers=[(b"host", b"taxlens-test.streamlit.app"), (b"origin", origin.encode()),
+                          (b"content-type", b"application/octet-stream"), (b"content-length", str(len(raw)).encode())])
 
     async def receive():
         return {"type": "http.request", "body": raw, "more_body": False}
 
     reply = await bridge(Request(scope, receive))
-    assert reply.status_code == status, (action.split("/")[0], reply.status_code)
+    code = reply.status_code
+    if code == 200 and reply.media_type == "application/json":
+        code = json.loads(reply.body).get("_desk_status", code)
+    assert code == status, (action.split("/")[0], code)
     return reply
 
 
@@ -34,7 +40,8 @@ async def check():
         assert site.body == render("computer")
         assert site.headers["X-Frame-Options"] == "SAMEORIGIN"
         assert "frame-ancestors 'self'" in site.headers["Content-Security-Policy"]
-        await call("unknown", "init", {}, status=410)
+        await call("A"*32, "init", {}, status=410)
+        await call("!"*32, "init", {}, status=403)
         await call(key, "init", {}, origin="https://example.invalid", status=403)
         info = json.loads((await call(key, "init", {})).body)
         assert info["cloud"] and not info["adapters"] and info["demo"] and info["practice"] and not info["examples"]
