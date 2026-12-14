@@ -91,6 +91,13 @@ $('exportChecked').onclick=async()=>{
   say('확인한 자료 '+n+'건의 엑셀 파일을 준비했어요. 다운로드가 시작되지 않으면 여기를 누르세요. ');
   $('notice').append(a);
   a.click();
+  // Some embedded browsers cannot save a blob URL created in another frame.
+  // The manual fallback is self-contained and never requests a public file.
+  if(session && blob.size<=1024*1024){
+   const embedded=new FileReader();
+   embedded.onload=()=>{if(a.isConnected&&key===work)a.href=embedded.result};
+   embedded.readAsDataURL(blob);
+  }
   setTimeout(()=>{
    URL.revokeObjectURL(url);
    if(a.isConnected)say('파일이 더 필요하면 확인한 자료 엑셀 저장을 다시 누르세요.');
