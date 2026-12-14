@@ -77,10 +77,24 @@ $('exportChecked').onclick=async()=>{
   if(!reply.ok)throw Error((await reply.json()).error||'자료를 확인하세요.');
   const blob=await reply.blob();
   if(key!==work)return;
+  // A nested frame may be denied an automatic download. Leave the user
+  // a real, clickable download action. It never contains a server session URL.
+  const sig=new Uint8Array(await blob.slice(0,4).arrayBuffer());
+  if(key!==work)return;
+  if(sig.join(',')!=='80,75,3,4')throw Error('엑셀 파일을 준비하지 못했어요. 다시 시도하세요.');
   const url=URL.createObjectURL(blob),a=document.createElement('a');
-  a.href=url;a.download='TaxLens_'+new Date().toISOString().replace(/\D/g,'').slice(0,14)+'.xlsx';
-  a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
-  say('현재 작업에서 직접 확인한 우선 입력 및 입력 완료 자료만 엑셀로 저장했어요.');
+  const kst=new Date(Date.now()+9*3600000).toISOString().replace(/\D/g,'').slice(0,14);
+  a.href=url;a.download='TaxLens_'+kst+'.xlsx';
+  a.textContent='엑셀 파일 직접 내려받기';
+  a.style.cssText='font-weight:700;text-decoration:underline;color:inherit';
+  const n=rows.filter(x=>x.confirmed&&x.verified&&['ready','done'].includes(x.status)&&!x.blocked).length;
+  say('확인한 자료 '+n+'건의 엑셀 파일을 준비했어요. 다운로드가 시작되지 않으면 여기를 누르세요. ');
+  $('notice').append(a);
+  a.click();
+  setTimeout(()=>{
+   URL.revokeObjectURL(url);
+   if(a.isConnected)say('파일이 더 필요하면 확인한 자료 엑셀 저장을 다시 누르세요.');
+  },120000);
  }catch(e){fail(e)}
 };
 function draw(){
@@ -140,7 +154,7 @@ async function copy(d,k,b,input){
  }
  if(active!==d.id)return;
  b.textContent='복사됨 ✓';b.classList.add('copied');
- say(fieldsOf(d)[k]+' 숫자를 복사했습니다. '+(settings.demo?'시연 자료는 메모장에서 확인하세요.':'홈택스 해당 칸에 붙여넣으세요.'));
+ say(fieldsOf(d)[k]+' 숫자를 복사했습니다. '+(settings.demo?'아래 붙여넣기 연습 칸에서 대조하세요.':'홈택스 해당 칸에 붙여넣으세요.'));
 }
 function outline(d,k){
  const box=d.regions[k];$('rect').hidden=!box;

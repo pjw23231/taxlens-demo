@@ -1,6 +1,7 @@
 """Local records. Candidate rows, pending review and transient skips are kept distinct."""
 import base64
 import ctypes
+from datetime import datetime, timedelta, timezone
 import hashlib
 import io
 import json
@@ -334,7 +335,7 @@ class Store:
                 if d["kind"]=="receipt" and d["status"]=="review" and r.get("columnHints"):
                     d["columnHints"]=r["columnHints"]
                     if r.get("movieHints"):d["movieHints"]=r["movieHints"]
-                d.update(id=new_id(),version=1,work=w,stamp=time.strftime("%m/%d %H:%M"),regions=regions,
+                d.update(id=new_id(),version=1,work=w,stamp=datetime.now(timezone(timedelta(hours=9))).strftime("%m/%d %H:%M"),regions=regions,
                          signature=signature.hex(),approval=r.get("approvalKey",""),duplicate="",source="자동 판독")
                 other=self.duplicate(w,d)
                 if other:
